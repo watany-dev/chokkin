@@ -2230,9 +2230,9 @@ wger	CHK002	icalendar	fp	-	"from icalendar import ..." in wger/manager/views/ica
 wger	CHK002	psycopg	fp	-	django.contrib.postgres in INSTALLED_APPS settings_global.py:70; postgresql ENGINE in settings/local_dev.py:101
 wger	CHK002	tzdata	fp	-	implicit zoneinfo data fallback for available_timezones() in wger/core/models/profile.py:79 (platform-guarded)
 # #1057: orchestration plugin corpus (dagster-open-platform, prefect-collection-registry,
-# open-gov-crawlers), hand-labelled by reading the pinned clones (nothing executed).
-# Every hit on these projects plus their CHK006. All three run in library mode, so the
-# CHK006 are info: really unused, labelled info-expected. No CHK001 hit in the
+# querido-diario), hand-labelled by reading the pinned clones (nothing executed).
+# Every hit on these projects plus their CHK006, which are all info (library mode, or
+# likely in querido-diario): really unused, labelled info-expected. No CHK001 hit in the
 # default run (the --strict `maybe` ones are in scripts/oss-maybe.labels.tsv).
 dagster-open-platform	CHK002	aiohttp	tp	-	never imported; security pin (>=3.13.3) of a transitive dependency
 dagster-open-platform	CHK002	certifi	tp	-	never imported; transitive pin (==2025.1.31) of requests
@@ -2265,15 +2265,12 @@ prefect-collection-registry	CHK006	src/prefect_collection_registry/generate_bloc
 prefect-collection-registry	CHK006	src/prefect_collection_registry/update_collection_metadata.py:TODO_COLLECTIONS	info-expected	library-public-api	library mode (no app signal), so info; constant referenced nowhere else
 prefect-collection-registry	CHK006	src/prefect_collection_registry/utils.py:LOCK_FILE	info-expected	library-public-api	library mode (no app signal), so info; constant referenced nowhere else
 prefect-collection-registry	CHK006	src/prefect_collection_registry/utils.py:get_logo_url_for_collection	info-expected	library-public-api	library mode (no app signal), so info; only caller is generate_flow_metadata.py, which nothing imports
-open-gov-crawlers	CHK002	cryptography	tp	-	never imported; scrapy pulls it in itself
-open-gov-crawlers	CHK002	lxml	tp	-	only use is BeautifulSoup(features="lxml") in parsers/int/rome_statute.py, a file nothing imports; scrapy pulls lxml in itself
-open-gov-crawlers	CHK008	pylint	fp	not-invoked	[tool.pylint.main] config only; pylint never invoked (no CI, Makefile or pre-commit hook) nor declared
-open-gov-crawlers	CHK006	public_law/glossaries/parsers/gbr/cpr_glossary.py:empty_tag	info-expected	library-public-api	library mode (no app signal), so info; module constant unused; the spider of the same name builds its own local empty_tag
-open-gov-crawlers	CHK006	public_law/legal_texts/models/crs.py:Part	info-expected	library-public-api	library mode (no app signal), so info; class referenced nowhere else (models/__init__.py does not re-export it)
-open-gov-crawlers	CHK006	public_law/shared/models/result.py:cat_oks	info-expected	library-public-api	library mode (no app signal), so info; function referenced nowhere else
-open-gov-crawlers	CHK006	public_law/shared/utils/dates.py:SimpleTimezone	info-expected	library-public-api	library mode (no app signal), so info; Protocol referenced nowhere, not even in its module
-open-gov-crawlers	CHK006	public_law/shared/utils/html.py:T	info-expected	library-public-api	library mode (no app signal), so info; TypeVar defined and never used in its module
-open-gov-crawlers	CHK006	public_law/shared/utils/text.py:title_case	info-expected	library-public-api	library mode (no app signal), so info; function referenced nowhere else
+querido-diario	CHK004	querido_diario_raspadores:querido_diario_raspadores/gazette/spiders/pr/pr_londrina.py:parsel	tp	-	parsel is not declared; it comes through scrapy
+querido-diario	CHK004	querido_diario_raspadores:querido_diario_raspadores/gazette/spiders/se/se_aracaju.py:parsel	tp	-	parsel is not declared; it comes through scrapy
+querido-diario	CHK004	querido_diario_raspadores:querido_diario_raspadores/gazette/utils/api_client.py:urllib3.util.retry	tp	-	urllib3 is not declared; it comes through requests
+querido-diario	CHK004	querido_diario_raspadores:querido_diario_raspadores/gazette/utils/extraction.py:text_unidecode	tp	-	text-unidecode is not declared in pyproject.toml
+querido-diario	CHK006	querido_diario_raspadores/gazette/middlewares.py:GazetteSpiderMiddleware	info-expected	-	class referenced nowhere else; settings.py sets no SPIDER_MIDDLEWARES
+querido-diario	CHK010	querido_diario_raspadores/tests/test_scrapy_cloud_compatibility.py:sh_scrapy	fp	declared-third-party	provided by scrapinghub-entrypoint-scrapy, declared in the dev group; the package map does not know it
 healthchecks	CHK003	hc/api/views.py:pydantic_core	tp	-	"from pydantic_core import PydanticCustomError" at hc/api/views.py:36; requirements.txt declares only pydantic, which pulls pydantic_core in (reached via include("hc.api.urls"), #1094)
 
 # #1089: CHK010 that are the project's intent, hand-labelled by reading the pinned
