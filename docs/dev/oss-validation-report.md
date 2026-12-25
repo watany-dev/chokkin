@@ -295,14 +295,20 @@ Gate result:
 The Dagster, Prefect and Scrapy plugins had only been measured on fixtures and
 on the framework repositories themselves, not on code written for them. One
 user-side project per plugin was added under `# --- orchestration plugin
-corpus`; each holds the plugin's config at its root. None tags releases, so
-each is pinned by its default branch's commit.
+corpus`; each holds the plugin's config at its root or, for `querido-diario`,
+at the root of its only workspace member. None tags releases, so each is
+pinned by its default branch's commit.
+
+The Scrapy project was `open-gov-crawlers` until its repository stopped being
+publicly available (every clone failed from 2026-12-04 on). `querido-diario`
+replaced it; the figures below marked "former" were measured on the old one
+and can no longer be reproduced.
 
 | Slug | Commit (date) | Plugin config | Mode |
 |---|---|---|---|
 | `dagster-open-platform` | `c29d915` (2026-10-02) | `[tool.dg]` project, `registry_modules`, `defs/` with `component.yaml` | library |
 | `prefect-collection-registry` | `6be8519` (2026-06-16) | `prefect.yaml` with one deployment entrypoint | library |
-| `open-gov-crawlers` | `87bdeaa` (2025-08-08) | `scrapy.cfg`, `public_law/settings.py`, 30 spiders | library |
+| `querido-diario` | `c865658` (2026-09-23) | `querido_diario_raspadores/scrapy.cfg`, `gazette/settings.py`, 471 spider files | app |
 
 Rejected candidates:
 
@@ -312,6 +318,8 @@ Rejected candidates:
   measure the wrong thing.
 - `city-scrapers`: dependencies are only in a `Pipfile`, which chokkin does
   not read, so every import is a certain CHK003.
+- `kingfisher-collect`: `requirements.txt` is `pip-compile` output, so 83 of its
+  88 hits are CHK002, nearly all on pinned transitive dependencies.
 - `splash_flows_globus`: its `prefect.yaml` is in a subdirectory; the Prefect
   plugin reads only the root one.
 
@@ -325,7 +333,7 @@ reported only with plugins off; NEW = reported only with plugins on.
 |---|---|---|---|---|
 | `dagster-open-platform` | 125 / 38 of 126 | 10 CHK006 | 2 CHK004 | 1 / 88 |
 | `prefect-collection-registry` | 9 / 9 of 10 | — | — | 1 / 1 |
-| `open-gov-crawlers` | 84 / 80 of 88 | 22 CHK006 | — | 4 / 8 |
+| `open-gov-crawlers` (former) | 84 / 80 of 88 | 22 CHK006 | — | 4 / 8 |
 
 - All 32 GONE are false positives the plugin removes: Dagster `defs` objects
   and the helpers only `defs/` modules use (the plugin roots `defs/` and the
@@ -337,15 +345,22 @@ reported only with plugins off; NEW = reported only with plugins on.
 - `prefect-collection-registry` does not change: it is library mode, so the
   `src/` package is already public and the deployment entrypoint adds nothing
   reachable.
+- `querido-diario` was not run with plugin dispatch emptied. Without its
+  `scrapy.cfg` it reaches 23 of 518 runtime files instead of 516, so its floor
+  in `scripts/oss-expectations.tsv` catches a Scrapy plugin regression.
 - Gaps: none of the three plugins left a value unread (0 opaque command
   targets, 0 unread settings). `dagster_cloud.yaml`'s `module_name` is not
   read, but `[tool.dg]` already roots the same module.
 
 Every CHK002 and CHK004 hit on the three projects is labelled in
-`scripts/oss-fixtures.labels.tsv`. Their CHK006 are labelled too: all three
-projects have no app signal and run in library mode, so the symbols are really
-unused but reported at info, labelled `info-expected`. There is no CHK001 hit in the default run, and the six `--strict` `maybe`
-CHK001 are in `scripts/oss-maybe.labels.tsv` (all `tp`). The CHK002 hits are
+`scripts/oss-fixtures.labels.tsv`. Their CHK006 are labelled too: the symbols
+are really unused but reported at info, labelled `info-expected`. There is no
+CHK001 hit in the default run, and the four `--strict` `maybe` CHK001 are in
+`scripts/oss-maybe.labels.tsv`: two `tp`, and two `fp` in `querido-diario`,
+whose Scrapy commands are loaded through `COMMANDS_MODULE`, a setting the
+plugin does not read. Its CHK010 is an `fp` too: `sh_scrapy` comes from the
+declared `scrapinghub-entrypoint-scrapy`, which the package map does not know.
+The CHK002 hits are
 mostly security or transitive pins that are never imported (`tp`); the two
 `fp` are implicit uses chokkin cannot see: `dagster-webserver`, which `dg dev`
 serves, and `dbt-snowflake`, the adapter `profiles.yml` names. With them the
@@ -355,7 +370,7 @@ chokkin does not read yet. The gated run then passes every criterion
 (CHK002 FP 2.6%, 1 / 39; recall 1007 / 1007).
 
 Four light fixes came out of the measurement: `progressbar2` was missing from
-the package map (CHK010 and a CHK002 on `open-gov-crawlers`), and the closed binary map did not
+the package map (CHK010 and a CHK002 on the former `open-gov-crawlers`), and the closed binary map did not
 know `dagster`, `dg`, `dbt`, `prefect` or `scrapy`, so `uv run dg dev` and
 `uv run dbt deps` in a Makefile left `dagster-dg-cli` and `dbt-core` unused.
 The same map left the dev-group `sqlfluff` unused (`--strict`) although the

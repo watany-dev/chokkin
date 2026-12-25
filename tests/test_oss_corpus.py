@@ -133,11 +133,11 @@ class CommittedManifestsTest(unittest.TestCase):
         self.assertNotIn("dagster-open-platform", app)
         orchestration = oc.read_section(oc.DEFAULT_MANIFEST, oc.ORCHESTRATION_CORPUS_SECTION)
         self.assertEqual(
-            orchestration, {"dagster-open-platform", "prefect-collection-registry", "open-gov-crawlers"}
+            orchestration, {"dagster-open-platform", "prefect-collection-registry", "querido-diario"}
         )
         diversity = oc.read_section(oc.DEFAULT_MANIFEST, oc.DIVERSITY_CORPUS_SECTION)
         self.assertIn("scikit-learn", diversity)
-        self.assertNotIn("open-gov-crawlers", diversity)
+        self.assertNotIn("querido-diario", diversity)
 
 
 if __name__ == "__main__":

@@ -118,14 +118,15 @@ wger	app	medium	65a1d40595a632984f016d9e9de0c103c004d9c4	https://github.com/wger
 # --- orchestration plugin corpus (#1057) ---
 # One user-side project per orchestration plugin (Dagster, Prefect, Scrapy), so
 # the plugins' effect is measured on code they were written for. Each one holds
-# the plugin's config (dg project / prefect.yaml / scrapy.cfg) at its root.
+# the plugin's config (dg project / prefect.yaml / scrapy.cfg) at its root or,
+# for querido-diario, at the root of its only workspace member.
 # None of them tags releases; pinned by the default branch's commit SHA on:
 #   dagster-open-platform        2026-10-02
 #   prefect-collection-registry  2026-06-16
-#   open-gov-crawlers            2025-08-08
+#   querido-diario               2026-09-23
 dagster-open-platform	app	medium	c29d915add170fdbc2a59a248e90ce6cbff1623f	https://github.com/dagster-io/dagster-open-platform
 prefect-collection-registry	app	small	6be8519e91835916a26eab58c54c766dd3de59f1	https://github.com/PrefectHQ/prefect-collection-registry
-open-gov-crawlers	app	medium	87bdeaac38aae3f21c96e87331fb1636dc5ad424	https://github.com/public-law/open-gov-crawlers
+querido-diario	app	medium	c865658114970927df95ce3baa7ae99e833a2ab4	https://github.com/okfn-brasil/querido-diario
 # --- diversity corpus ---
 # The corpus above leans on web/HTTP libraries (pallets, encode), LLM tooling
 # and Django apps, and all of it is pure Python. These projects cover what it
